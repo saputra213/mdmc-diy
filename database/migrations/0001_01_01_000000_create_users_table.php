@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('username')->unique();
             $table->string('email')->unique();
             $table->string('no_telp')->nullable();
-            $table->enum('role', ['admin', 'gudang'])->default('gudang');
+            $table->enum('role', ['admin'])->default('admin');
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->boolean('is_active')->default(true);

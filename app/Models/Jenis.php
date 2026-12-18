@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Jenis extends Model
 {
     protected $table = 'jenis';
-    protected $fillable = ['nama_jenis'];
+    protected $fillable = ['nama_jenis', 'kategori'];
 
     public function barangs()
     {

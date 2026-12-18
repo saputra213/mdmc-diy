@@ -1,0 +1,815 @@
+
+/* =========================================================
+   TYPOGRAPHY MODE RAMAH TUNARUNGU (SANGAT TERLIHAT!)
+   Target: SELURUH teks di website (bukan cuma main/article)
+   ========================================================= */
+html body.deaf-accessibility,
+html body.deaf-accessibility *:not(svg):not(path):not(circle):not(line):not(polyline):not(polygon):not(rect):not(ellipse):not(text):not(tspan):not(script):not(style):not(.swal2-timer-progress-bar):not(video):not(canvas):not(iframe):not(img) {
+    font-family: Arial, Verdana, sans-serif !important;
+    font-size: clamp(17px, 1.15vw, 20px) !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0.04em !important;
+    word-spacing: 0.1em !important;
+}
+
+/* P & li — spasi lebih renggang agar mudah baca per paragraf */
+html body.deaf-accessibility p,
+html body.deaf-accessibility li {
+    margin-bottom: 1.25em !important;
+    line-height: 1.7 !important;
+}
+
+/* Heading — lebih besar & tebal (hierarki lebih jelas) */
+html body.deaf-accessibility h1 {
+    font-size: clamp(26px, 2.2vw, 34px) !important;
+    font-weight: 900 !important;
+    margin-bottom: 0.8em !important;
+}
+html body.deaf-accessibility h2 {
+    font-size: clamp(22px, 1.9vw, 28px) !important;
+    font-weight: 800 !important;
+    margin-bottom: 0.7em !important;
+}
+html body.deaf-accessibility h3 {
+    font-size: clamp(20px, 1.7vw, 25px) !important;
+    font-weight: 800 !important;
+    margin-bottom: 0.6em !important;
+}
+html body.deaf-accessibility h4,
+html body.deaf-accessibility h5,
+html body.deaf-accessibility h6 {
+    font-size: clamp(18px, 1.35vw, 22px) !important;
+    font-weight: 800 !important;
+    margin-bottom: 0.5em !important;
+}
+
+/* SIDEBAR, HEADER, NAVIGASI — sebelumnya TIDAK terubah sama sekali! */
+html body.deaf-accessibility aside,
+html body.deaf-accessibility header,
+html body.deaf-accessibility nav,
+html body.deaf-accessibility footer,
+html body.deaf-accessibility nav a,
+html body.deaf-accessibility aside a,
+html body.deaf-accessibility header a,
+html body.deaf-accessibility header p,
+html body.deaf-accessibility footer p,
+html body.deaf-accessibility nav span,
+html body.deaf-accessibility aside span,
+html body.deaf-accessibility .sidebar,
+html body.deaf-accessibility [class*="sidebar"] a,
+html body.deaf-accessibility [class*="sidebar"] span,
+html body.deaf-accessibility [class*="breadcrumb"] *,
+html body.deaf-accessibility [class*="menu"] a,
+html body.deaf-accessibility [class*="menu"] span {
+    font-size: clamp(16px, 1.08vw, 19px) !important;
+    letter-spacing: 0.03em !important;
+    font-weight: 700 !important;
+}
+
+/* TABEL & KARTU (card, panel, kotak data) — krusial di halaman admin */
+html body.deaf-accessibility table,
+html body.deaf-accessibility table th,
+html body.deaf-accessibility table td,
+html body.deaf-accessibility thead,
+html body.deaf-accessibility tbody,
+html body.deaf-accessibility tr,
+html body.deaf-accessibility [class*="card"] *,
+html body.deaf-accessibility [class*="panel"] *,
+html body.deaf-accessibility [class*="box"] *,
+html body.deaf-accessibility [class*="stat"] * {
+    font-size: clamp(16px, 1.1vw, 19px) !important;
+    line-height: 1.55 !important;
+    font-weight: 600 !important;
+}
+html body.deaf-accessibility table th {
+    font-weight: 800 !important;
+}
+
+/* FORM: input, textarea, select, label — WAJIB BESAR agar mudah diisi HP */
+html body.deaf-accessibility form,
+html body.deaf-accessibility label,
+html body.deaf-accessibility input,
+html body.deaf-accessibility textarea,
+html body.deaf-accessibility select,
+html body.deaf-accessibility option,
+html body.deaf-accessibility fieldset,
+html body.deaf-accessibility legend,
+html body.deaf-accessibility [class*="input"] *,
+html body.deaf-accessibility [class*="form"] * {
+    font-size: clamp(17px, 1.15vw, 20px) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
+}
+html body.deaf-accessibility label:not(.swal2-checkbox) {
+    font-weight: 800 !important;
+    margin-bottom: 0.5rem !important;
+    display: block !important;
+}
+
+/* Checkbox internal bawaan SweetAlert2 (.swal2-checkbox) selalu di-render di setiap modal,
+   tetapi tidak pernah dipakai aplikasi ini sehingga tampil sebagai kotak tanpa keterangan.
+   Sembunyikan agar tidak membingungkan pengguna (WCAG 2.1 — 1.3.1 & 3.3.2). */
+html body.deaf-accessibility .swal2-checkbox,
+html body.deaf-accessibility .swal2-checkbox input,
+html body.deaf-accessibility .swal2-checkbox .swal2-label {
+    display: none !important;
+}
+html body.deaf-accessibility input,
+html body.deaf-accessibility textarea,
+html body.deaf-accessibility select {
+    line-height: 1.7 !important;
+    padding: 0.8rem 1rem !important;
+    min-height: 48px !important;
+}
+
+/* TOMBOL (button, a.btn, dll) — lebih tebal, mudah dibaca & ditekan */
+html body.deaf-accessibility button,
+html body.deaf-accessibility a,
+html body.deaf-accessibility [class*="btn"] *,
+html body.deaf-accessibility [role="button"] {
+    font-size: clamp(16px, 1.1vw, 19px) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.03em !important;
+}
+
+/* BADGE, LABEL STATUS, KETERANGAN KECIL — tadinya 10-12px TIDAK TERBACA! */
+html body.deaf-accessibility span[class*="badge"],
+html body.deaf-accessibility [class*="badge"],
+html body.deaf-accessibility [class*="tag"],
+html body.deaf-accessibility [class*="chip"],
+html body.deaf-accessibility [class*="label"],
+html body.deaf-accessibility small,
+html body.deaf-accessibility .small,
+html body.deaf-accessibility .text-xs,
+html body.deaf-accessibility .text-sm {
+    font-size: clamp(14px, 1vw, 16px) !important;
+    font-weight: 800 !important;
+    line-height: 1.5 !important;
+    padding: 0.35rem 0.65rem !important;
+}
+
+/* Placeholder input — tadinya redup & kecil, dibuat tegas */
+html body.deaf-accessibility ::placeholder,
+html body.deaf-accessibility ::-webkit-input-placeholder,
+html body.deaf-accessibility ::-moz-placeholder,
+html body.deaf-accessibility :-ms-input-placeholder {
+    font-size: clamp(15px, 1vw, 17px) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em !important;
+    opacity: 0.85 !important;
+}
+
+/* Alert / Notifikasi box — teks tidak sempit */
+html body.deaf-accessibility .alert,
+html body.deaf-accessibility .error,
+html body.deaf-accessibility .success,
+html body.deaf-accessibility .warning,
+html body.deaf-accessibility .info,
+html body.deaf-accessibility .important-info {
+    font-size: clamp(17px, 1.1vw, 19px) !important;
+    line-height: 1.65 !important;
+    font-weight: 700 !important;
+    padding: 1rem 1.25rem !important;
+}
+
+/* SweetAlert2 (toast & modal) — krusial notifikasi ramah tunarungu */
+html body.deaf-accessibility .swal2-title,
+html body.deaf-accessibility .swal2-html-container,
+html body.deaf-accessibility .swal2-content,
+html body.deaf-accessibility .swal2-popup,
+html body.deaf-accessibility .swal2-toast,
+html body.deaf-accessibility .swal2-confirm,
+html body.deaf-accessibility .swal2-cancel {
+    font-family: Arial, Verdana, sans-serif !important;
+    font-size: clamp(17px, 1.12vw, 20px) !important;
+    line-height: 1.55 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em !important;
+}
+html body.deaf-accessibility .swal2-title {
+    font-weight: 900 !important;
+    font-size: clamp(20px, 1.5vw, 24px) !important;
+}
+
+/* Modal SweetAlert (bukan toast) — lebar nyaman & lega */
+html body.deaf-accessibility .swal2-popup.swal2-modal {
+    border-radius: 20px !important;
+    padding: 1.75rem 1.5rem 1.5rem !important;
+    max-width: min(92vw, 560px) !important;
+}
+html body.deaf-accessibility .swal2-popup.swal2-modal .swal2-html-container {
+    text-align: left !important;
+    margin: 0.75rem 0 0 !important;
+}
+
+/* Toast — beri jarak dari tepi layar */
+html body.deaf-accessibility .swal2-container.swal2-top-end {
+    padding: 12px !important;
+}
+html body.deaf-accessibility .swal2-toast {
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+}
+
+@font-face {
+    font-family: 'BK Bisindo';
+    src: url('/fonts/bk-bisindo/BkBisindo-Regular.ttf') format('truetype');
+    font-display: swap;
+}
+
+/* Keep header/footer/nav small */
+body.deaf-accessibility footer,
+body.deaf-accessibility nav,
+body.deaf-accessibility header,
+body.deaf-accessibility aside {
+    letter-spacing: normal;
+    word-spacing: normal;
+}
+
+/* Responsive media */
+body.deaf-accessibility img,
+body.deaf-accessibility video,
+body.deaf-accessibility iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+body.deaf-accessibility video {
+    outline: 3px solid #111111;
+}
+
+/* ===== MITRA (logo partner) — mode ramah tunarungu =====
+   Aturan global `img { height:auto }` di atas menimpa tinggi h-16 logo,
+   sehingga logo mitra ikut menskalakan. Di sini ukuran tetapnya dikembalikan
+   agar sama seperti mode normal (tanpa skala/distorsi). */
+body.deaf-accessibility .mitra-marquee img {
+    height: 4rem !important;      /* setara h-16 — ukuran normal */
+    max-height: 4rem !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+    flex-shrink: 0;
+    transform: none !important;
+}
+/* Kartu mitra: biarkan tumbuh agar label besar tidak terpotong/tumpang tindih */
+body.deaf-accessibility .mitra-marquee .group {
+    height: auto !important;
+    min-height: 6rem;             /* setara h-24 */
+    padding-top: 0.9rem !important;
+    padding-bottom: 0.9rem !important;
+}
+/* Label mitra: tetap terbaca namun ringkas agar baris tetap rapi */
+body.deaf-accessibility .mitra-marquee .group p {
+    font-size: 0.8rem !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0.05em !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+/* Scrollable tables */
+body.deaf-accessibility table {
+    width: 100%;
+    overflow-x: auto;
+    display: block;
+}
+
+body.deaf-accessibility main button,
+body.deaf-accessibility main a,
+body.deaf-accessibility article button,
+body.deaf-accessibility article a,
+body.deaf-accessibility section button,
+body.deaf-accessibility section a,
+body.deaf-accessibility .content button,
+body.deaf-accessibility .content a,
+body.deaf-accessibility .page-content button,
+body.deaf-accessibility .page-content a {
+    min-height: 44px;
+    font-weight: 700;
+}
+
+/* High contrast status boxes */
+body.deaf-accessibility .important-info,
+body.deaf-accessibility .alert,
+body.deaf-accessibility .warning,
+body.deaf-accessibility .error,
+body.deaf-accessibility .success {
+    border: 2px solid #111111;
+    padding: 10px 12px;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+/* Video captions styling (WCAG 1.4.3 Contrast) */
+video::cue {
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.85);
+    font-family: Arial, Verdana, sans-serif;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+/* Deaf Accessibility mode captions (even more contrast) */
+body.deaf-accessibility video::cue {
+    color: #ffffff !important;
+    background: rgba(0, 0, 0, 0.95) !important;
+    font-family: Arial, Verdana, sans-serif !important;
+    font-size: 1.2rem !important;
+    line-height: 1.5 !important;
+}
+
+/* Floating button wrapper */
+.accessibility-floating-wrapper {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 9500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.authenticated-admin-layout .accessibility-floating-wrapper {
+    left: auto;
+    right: 20px;
+}
+
+/* Main accessibility button */
+.accessibility-floating-btn {
+    min-height: 56px;
+    min-width: 56px;
+    padding: 12px;
+    border-radius: 999px;
+    border: 2px solid #111111;
+    background: #ffffff;
+    color: #111111;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.accessibility-floating-btn.active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px #111111, 0 12px 28px rgba(15, 23, 42, 0.25);
+}
+
+/* Option button */
+.accessibility-option-button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px;
+    border-radius: 999px;
+    border: 2px solid #111111;
+    background: #ffffff;
+    color: #111111;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.accessibility-option-button.active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px #111111, 0 12px 28px rgba(15, 23, 42, 0.25);
+}
+
+/* Visual flash overlay */
+.deaf-visual-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(250, 204, 21, 0.4);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+    z-index: 9000;
+}
+
+/* SweetAlert2 z-index override: ensure notifications always appear above flash overlay & floating button */
+.swal2-container {
+    z-index: 99999 !important;
+}
+
+.swal2-popup.swal2-toast {
+    z-index: 99999 !important;
+}
+
+.deaf-visual-flash.active {
+    opacity: 1;
+}
+
+html.monochrome-mode {
+    filter: grayscale(100%);
+}
+
+body.monochrome-mode img,
+body.monochrome-mode video,
+body.monochrome-mode iframe {
+    filter: grayscale(100%);
+}
+
+body.monochrome-mode .alert,
+body.monochrome-mode .warning,
+body.monochrome-mode .error,
+body.monochrome-mode .success,
+body.monochrome-mode .important-info,
+body.monochrome-mode .info {
+    border: 2px solid #111111;
+    background: #ffffff;
+    color: #111111;
+    font-weight: 700;
+}
+
+body.monochrome-mode .error {
+    border-style: solid;
+}
+
+body.monochrome-mode .warning {
+    border-style: dashed;
+}
+
+body.monochrome-mode .success {
+    border-style: double;
+}
+
+body.monochrome-mode .info {
+    border-style: dotted;
+}
+
+body.monochrome-mode a,
+body.monochrome-mode button {
+    font-weight: 700;
+}
+
+body.monochrome-mode .badge,
+body.monochrome-mode [class*="badge"],
+body.monochrome-mode [class*="status"] {
+    border: 2px solid #111111;
+    background: #ffffff;
+    color: #111111;
+    font-weight: 800;
+}
+
+body.deaf-accessibility.high-contrast main a,
+body.deaf-accessibility.high-contrast article a,
+body.deaf-accessibility.high-contrast section a,
+body.deaf-accessibility.high-contrast .content a,
+body.deaf-accessibility.high-contrast .page-content a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+/* Extra Large Text: mode deaf-accessibility + text-large digabung = SUPER BESAR */
+html body.deaf-accessibility.text-large,
+html body.deaf-accessibility.text-large *:not(svg):not(path):not(circle):not(line):not(polyline):not(polygon):not(rect):not(ellipse):not(text):not(tspan):not(script):not(style):not(.swal2-timer-progress-bar):not(video):not(canvas):not(iframe):not(img) {
+    font-size: clamp(19px, 1.35vw, 24px) !important;
+    line-height: 1.7 !important;
+    letter-spacing: 0.05em !important;
+    word-spacing: 0.12em !important;
+}
+html body.deaf-accessibility.text-large h1 { font-size: clamp(30px, 2.6vw, 42px) !important; }
+html body.deaf-accessibility.text-large h2 { font-size: clamp(26px, 2.2vw, 34px) !important; }
+html body.deaf-accessibility.text-large h3 { font-size: clamp(23px, 2vw, 30px) !important; }
+html body.deaf-accessibility.text-large h4,
+html body.deaf-accessibility.text-large h5,
+html body.deaf-accessibility.text-large h6 { font-size: clamp(21px, 1.6vw, 26px) !important; }
+html body.deaf-accessibility.text-large input,
+html body.deaf-accessibility.text-large textarea,
+html body.deaf-accessibility.text-large select {
+    min-height: 56px !important;
+    padding: 1rem 1.2rem !important;
+}
+
+/* Badges & transcript button */
+.caption-badge,
+.deaf-accessibility-badge,
+.transcript-btn,
+.deaf-transcript-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    margin-right: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 2px solid #111111;
+    font-size: 12px;
+    font-weight: 800;
+    background: #ffffff;
+    color: #111111;
+}
+
+.deaf-bisindo-hint {
+    display: none;
+}
+
+body.deaf-accessibility .deaf-bisindo-hint {
+    display: block;
+}
+
+body.deaf-accessibility .bisindo-font {
+    font-family: 'BK Bisindo', Arial, sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* ===== HEADER (mode ramah tunarungu) — rapi, tidak terpotong ===== */
+/* Tinggi adaptif: cegah teks terpotong karena h-16 tetap */
+html body.deaf-accessibility header {
+    height: auto !important;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.5rem;
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
+}
+/* Grup isi header boleh menyusut agar tidak menumpuk */
+html body.deaf-accessibility header > div {
+    min-width: 0;
+}
+/* Breadcrumb: boleh membungkus, jarak lega */
+html body.deaf-accessibility header nav[aria-label="Breadcrumb"] {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.7rem !important;
+    row-gap: 0.3rem;
+}
+/* Blok identitas: cegah nama/email keluar batas & tumpang tindih avatar */
+html body.deaf-accessibility header .text-right {
+    min-width: 0;
+    max-width: 52vw;
+}
+html body.deaf-accessibility header .text-right p {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3 !important;
+}
+/* Avatar & tombol ikon: tidak menyusut, ukuran seimbang */
+html body.deaf-accessibility header img,
+html body.deaf-accessibility header button {
+    flex-shrink: 0;
+}
+html body.deaf-accessibility header img {
+    height: 2.75rem !important;
+    width: 2.75rem !important;
+    border-radius: 0.85rem !important;
+}
+/* Judul halaman (mobile) tidak terpotong aneh */
+html body.deaf-accessibility header .truncate {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* Filter peristiwa di header tidak meluber */
+html body.deaf-accessibility header select,
+html body.deaf-accessibility header form,
+html body.deaf-accessibility header [class*="filter"] {
+    max-width: 100%;
+}
+@media (max-width: 640px) {
+    /* Sembunyikan email di layar kecil agar nama terbaca penuh */
+    html body.deaf-accessibility header .text-right p:last-child {
+        display: none;
+    }
+    html body.deaf-accessibility header .text-right {
+        max-width: 60vw;
+    }
+}
+
+/* ===== HEADER PUBLIK (navigasi atas) — mode ramah tunarungu ===== */
+/* Sembunyikan subtitle brand "Muhammadiyah Disaster Management Center"
+   HANYA saat mode tunarungu aktif (tetap tampil di mode normal) */
+html body.deaf-accessibility nav.sticky a[href="/"] .leading-tight p:last-child {
+    display: none !important;
+}
+/* Baris nav tinggi adaptif & boleh membungkus, label tidak terpotong */
+html body.deaf-accessibility nav.sticky > div {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+    height: auto !important;
+    min-height: 5rem;
+    padding-top: 0.9rem !important;
+    padding-bottom: 0.9rem !important;
+}
+/* Label menu: JANGAN pecah di tengah kata */
+html body.deaf-accessibility nav.sticky a {
+    white-space: nowrap;
+    line-height: 1.3 !important;
+    letter-spacing: 0.02em !important;
+    word-spacing: normal !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+/* Grup menu & brand: jarak konsisten saat membungkus */
+html body.deaf-accessibility nav.sticky .items-center {
+    flex-wrap: wrap;
+    column-gap: 1.1rem !important;
+    row-gap: 0.6rem !important;
+}
+/* Brand: boleh menyusut, teks turun baris per kata (bukan per huruf) */
+html body.deaf-accessibility nav.sticky a[href="/"] {
+    min-width: 0;
+}
+html body.deaf-accessibility nav.sticky a[href="/"] p {
+    overflow-wrap: break-word;
+    line-height: 1.3 !important;
+}
+/* Hindari tracking-widest berlebihan pada font besar */
+html body.deaf-accessibility nav.sticky .tracking-widest {
+    letter-spacing: 0.05em !important;
+}
+html body.deaf-accessibility nav.sticky img {
+    flex-shrink: 0;
+}
+/* Kontras saat hover/fokus lebih jelas */
+html body.deaf-accessibility nav.sticky a:hover,
+html body.deaf-accessibility nav.sticky a:focus-visible {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    border-radius: 8px;
+    padding: 0.25rem 0.5rem;
+}
+
+/* ===== Peningkatan WCAG & kerapian (mode ramah tunarungu) ===== */
+
+/* Fokus keyboard jelas (WCAG 2.4.7 / 2.4.11) */
+body.deaf-accessibility :focus-visible {
+    outline: 3px solid #1E66FF !important;
+    outline-offset: 3px !important;
+    border-radius: 4px;
+}
+body.deaf-accessibility a:focus-visible,
+body.deaf-accessibility button:focus-visible,
+body.deaf-accessibility input:focus-visible,
+body.deaf-accessibility select:focus-visible,
+body.deaf-accessibility textarea:focus-visible,
+body.deaf-accessibility [role="button"]:focus-visible {
+    outline: 3px solid #1E66FF !important;
+    outline-offset: 3px !important;
+}
+
+/* Cegah teks terpotong/keluar container (WCAG 1.4.12) */
+body.deaf-accessibility main *,
+body.deaf-accessibility article *,
+body.deaf-accessibility section *,
+body.deaf-accessibility .content *,
+body.deaf-accessibility .page-content * {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Tabel panjang tidak menumpuk: scroll mulus dengan ruang */
+body.deaf-accessibility .table-wrap,
+body.deaf-accessibility [class*="overflow"] {
+    -webkit-overflow-scrolling: touch;
+}
+/* Pembungkus langsung tabel menjadi area scroll horizontal.
+   :has(> table) menembus overflow-hidden pada card sehingga kolom
+   yang terpotong tetap bisa digeser (WCAG 1.4.10 Reflow). */
+body.deaf-accessibility :has(> table) {
+    overflow-x: auto !important;
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+body.deaf-accessibility :has(> table)::-webkit-scrollbar {
+    height: 10px;
+}
+body.deaf-accessibility :has(> table)::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 6px;
+}
+body.deaf-accessibility :has(> table)::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+/* Tabel: kembali ke layout table normal, lebar penuh, boleh melebar */
+body.deaf-accessibility table {
+    display: table !important;
+    width: 100%;
+    border-collapse: collapse;
+}
+body.deaf-accessibility table th,
+body.deaf-accessibility table td {
+    padding: 0.85rem 1rem !important;
+}
+
+/* ===== TABEL — mode ramah tunarungu =====
+   (1) Kontras header dinaikkan (slate-400 di slate-50 gagal WCAG AA),
+   (2) Jarak & perataan sel konsisten, tidak terpotong,
+   (3) Zebra + garis baris agar mata mudah melacak baris,
+   (4) Lebar kolom dijaga (min-width) sebelum mengecil,
+   (5) Tidak ada elemen yang disembunyikan. */
+
+/* (1) Kontras tinggi pada header tabel */
+html body.deaf-accessibility table thead th {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    vertical-align: middle !important;
+    white-space: nowrap;
+    border-bottom: 2px solid #94a3b8 !important;
+}
+
+/* (2) Jarak & perataan sel konsisten + cegah teks terpotong */
+html body.deaf-accessibility table th,
+html body.deaf-accessibility table td {
+    padding: 0.9rem 1rem !important;
+    vertical-align: middle !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+html body.deaf-accessibility table th.text-right,
+html body.deaf-accessibility table td.text-right {
+    text-align: right !important;
+    white-space: nowrap;
+}
+html body.deaf-accessibility table th.text-center,
+html body.deaf-accessibility table td.text-center {
+    text-align: center !important;
+    white-space: nowrap;
+}
+
+/* (3) Garis baris + zebra lembut untuk melacak baris */
+html body.deaf-accessibility table tbody tr {
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+html body.deaf-accessibility table tbody tr:nth-child(even) {
+    background-color: #f8fafc !important;
+}
+html body.deaf-accessibility table tbody tr:hover {
+    background-color: #eef2ff !important;
+}
+
+/* (4) Konsistensi kolom: jaga lebar minimum, sisanya bisa di-scroll */
+html body.deaf-accessibility table {
+    min-width: 640px;
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+}
+/* Kontras tinggi: beri bingkai sel yang jelas */
+html body.deaf-accessibility.high-contrast table th,
+html body.deaf-accessibility.high-contrast table td {
+    border: 1px solid #334155 !important;
+}
+
+/* Badge/status: jangan melar merusak tata letak */
+body.deaf-accessibility [class*="badge"],
+body.deaf-accessibility [class*="tag"],
+body.deaf-accessibility [class*="chip"] {
+    display: inline-flex;
+    align-items: center;
+    white-space: normal;
+    max-width: 100%;
+}
+
+/* Jarak antar bagian konsisten */
+body.deaf-accessibility main > * + *,
+body.deaf-accessibility .content > * + *,
+body.deaf-accessibility .page-content > * + * {
+    margin-top: 1.25rem;
+}
+
+/* Transisi halus saat masuk/keluar mode (tanpa lompatan) */
+body.deaf-accessibility,
+body.deaf-accessibility main,
+body.deaf-accessibility .content {
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Hormati preferensi pengguna yang sensitif terhadap gerakan (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+    .deaf-visual-flash {
+        transition: none !important;
+    }
+    body.deaf-accessibility *,
+    body.deaf-accessibility *::before,
+    body.deaf-accessibility *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Tombol floating tetap terlihat, tidak menutupi konten penting */
+.accessibility-floating-wrapper {
+    gap: 10px;
+}
+.accessibility-floating-btn:focus-visible,
+.accessibility-option-button:focus-visible {
+    outline: 3px solid #1E66FF !important;
+    outline-offset: 3px !important;
+}

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './deaf-accessibility.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -8,4 +9,29 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-mdmc-50: #eef4ff;
+    --color-mdmc-100: #dbe7ff;
+    --color-mdmc-200: #b6cfff;
+    --color-mdmc-300: #7faeff;
+    --color-mdmc-400: #4d86ff;
+    --color-mdmc-500: #1f5cff;
+    --color-mdmc-600: #0b46e6;
+    --color-mdmc-700: #0837b4;
+    --color-mdmc-800: #062a86;
+    --color-mdmc-900: #001b4d;
+}
+
+:focus-visible {
+    outline: 3px solid rgba(31, 92, 255, 0.9);
+    outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+    body.authenticated-admin-layout main table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
 }

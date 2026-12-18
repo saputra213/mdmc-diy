@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Lokasi extends Model
 {
-    protected $fillable = ['nama_lokasi', 'alamat'];
+    protected $fillable = ['disaster_event_id', 'nama_lokasi', 'alamat', 'latitude', 'longitude'];
+
+    public function disasterEvent()
+    {
+        return $this->belongsTo(DisasterEvent::class);
+    }
 
     public function barangKeluars()
     {

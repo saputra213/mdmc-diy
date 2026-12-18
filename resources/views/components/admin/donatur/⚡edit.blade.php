@@ -1,10 +1,12 @@
 <?php
 use Livewire\Component;
 use App\Models\Supplier;
+use App\Models\DisasterEvent;
 use Livewire\Attributes\Validate;
 
 new class extends Component {
     public $id;
+    public $disaster_event_id;
 
     #[Validate('required|min:3')]
     public $nama_supplier;
@@ -16,7 +18,17 @@ new class extends Component {
     public $alamat;
 
     public function mount($id) {
-        $donatur = Supplier::findOrFail($id);
+        $eventId = session('admin_disaster_event_id');
+        $event = $eventId ? DisasterEvent::find((int) $eventId) : DisasterEvent::active()->first();
+        if ($event && !$eventId) {
+            session(['admin_disaster_event_id' => $event->id]);
+        }
+        $this->disaster_event_id = $event?->id;
+
+        $donatur = $this->disaster_event_id
+            ? Supplier::whereKey($id)->where('disaster_event_id', (int) $this->disaster_event_id)->firstOrFail()
+            : Supplier::findOrFail($id);
+
         $this->id = $id;
         $this->nama_supplier = $donatur->nama_supplier;
         $this->no_telp = $donatur->no_telp;
@@ -25,20 +37,26 @@ new class extends Component {
 
     public function update() {
         $this->validate();
-        $donatur = Supplier::findOrFail($this->id);
+        if (!$this->disaster_event_id) {
+            $this->addError('disaster_event_id', 'Peristiwa bencana belum dipilih.');
+            return;
+        }
+        $donatur = Supplier::whereKey($this->id)
+            ->where('disaster_event_id', (int) $this->disaster_event_id)
+            ->firstOrFail();
         $donatur->update([
             'nama_supplier' => $this->nama_supplier,
             'no_telp' => $this->no_telp,
             'alamat' => $this->alamat,
         ]);
         session()->flash('message', 'Data donatur berhasil diperbarui.');
-        return $this->redirect('/donatur', navigate: true);
+        return $this->redirect('/donatur?event_id=' . (int) $this->disaster_event_id, navigate: true);
     }
 };
 ?>
 <div class="max-w-2xl mx-auto space-y-6">
     <div class="flex items-center gap-4">
-        <a href="/donatur" wire:navigate class="p-2 text-slate-500 hover:bg-slate-100 rounded-xl transition-colors">
+        <a href="/donatur{{ $disaster_event_id ? ('?event_id=' . $disaster_event_id) : '' }}" wire:navigate class="p-2 text-slate-500 hover:bg-slate-100 rounded-xl transition-colors">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </a>
         <div>
@@ -67,11 +85,11 @@ new class extends Component {
         </div>
 
         <div class="pt-4 flex gap-4">
-            <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-5 rounded-2xl font-bold text-lg transition-all shadow-xl shadow-red-100 flex items-center justify-center gap-3 group">
+            <button type="submit" class="flex-1 bg-mdmc-700 hover:bg-mdmc-800 text-white py-5 rounded-2xl font-bold text-lg transition-all shadow-xl shadow-mdmc-100 flex items-center justify-center gap-3 group">
                 Simpan Perubahan
                 <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </button>
-            <a href="/donatur" wire:navigate class="px-8 py-5 border border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition-colors">Batal</a>
+            <a href="/donatur{{ $disaster_event_id ? ('?event_id=' . $disaster_event_id) : '' }}" wire:navigate class="px-8 py-5 border border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition-colors">Batal</a>
         </div>
     </form>
 </div>

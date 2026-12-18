@@ -11,7 +11,6 @@ new class extends Component
     public $email;
     public $username;
     public $password;
-    public $role;
     public $is_active;
 
     public function mount($id)
@@ -20,7 +19,6 @@ new class extends Component
         $this->name = $this->user->name;
         $this->email = $this->user->email;
         $this->username = $this->user->username;
-        $this->role = $this->user->role;
         $this->is_active = $this->user->is_active;
     }
 
@@ -30,7 +28,6 @@ new class extends Component
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $this->user->id,
             'username' => 'required|string|min:4|unique:users,username,' . $this->user->id,
-            'role' => 'required|in:admin,masyarakat',
         ];
 
         if ($this->password) {
@@ -43,7 +40,6 @@ new class extends Component
             'name' => $this->name,
             'email' => $this->email,
             'username' => $this->username,
-            'role' => $this->role,
             'is_active' => $this->is_active,
         ];
 
@@ -56,14 +52,14 @@ new class extends Component
         // Visual Feedback for Deaf Users
         $this->dispatch('visual-feedback', message: 'Data User Berhasil Diperbarui!');
 
-        return $this->redirect('/admin/user', navigate: true);
+        return $this->redirect(route('user.index'), navigate: true);
     }
 };
 ?>
 
 <div class="max-w-2xl mx-auto space-y-6">
     <div class="flex items-center gap-4">
-        <a href="/admin/user" wire:navigate class="p-2 hover:bg-slate-100 rounded-xl transition-colors">
+        <a href="{{ route('user.index') }}" wire:navigate class="p-2 hover:bg-slate-100 rounded-xl transition-colors">
             <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <div>
@@ -106,11 +102,9 @@ new class extends Component
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
                 <label class="text-sm font-bold text-slate-700 ml-1">Role</label>
-                <select wire:model="role" class="w-full px-4 py-3 rounded-xl border-slate-200 focus:border-red-500 focus:ring-red-500 transition-all">
-                    <option value="admin">Admin (Akses Penuh)</option>
-                    <option value="masyarakat">Masyarakat (Akses Terbatas)</option>
-                </select>
-                @error('role') <span class="text-xs text-red-600 font-medium">{{ $message }}</span> @enderror
+                <div class="flex items-center h-[50px] px-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <span class="text-sm font-extrabold text-slate-700">Admin</span>
+                </div>
             </div>
 
             <div class="space-y-2">
@@ -126,7 +120,7 @@ new class extends Component
         </div>
 
         <div class="pt-4">
-            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-red-100 transition-all flex items-center justify-center gap-2">
+            <button type="submit" class="w-full bg-mdmc-700 hover:bg-mdmc-800 text-white font-bold py-4 rounded-2xl shadow-lg shadow-mdmc-100 transition-all flex items-center justify-center gap-2">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                 Simpan Perubahan User
             </button>
