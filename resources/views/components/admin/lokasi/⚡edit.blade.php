@@ -1,10 +1,12 @@
 <?php
 use Livewire\Component;
 use App\Models\Lokasi;
+use App\Models\DisasterEvent;
 use Livewire\Attributes\Validate;
 
 new class extends Component {
     public $id;
+    public $disaster_event_id;
 
     #[Validate('required|min:3')]
     public $nama_lokasi;
@@ -16,7 +18,16 @@ new class extends Component {
     public $longitude;
 
     public function mount($id) {
-        $lokasi = Lokasi::findOrFail($id);
+        $eventId = session('admin_disaster_event_id');
+        $event = $eventId ? DisasterEvent::find((int) $eventId) : DisasterEvent::active()->first();
+        if ($event && !$eventId) {
+            session(['admin_disaster_event_id' => $event->id]);
+        }
+        $this->disaster_event_id = $event?->id;
+
+        $lokasi = $this->disaster_event_id
+            ? Lokasi::whereKey($id)->where('disaster_event_id', (int) $this->disaster_event_id)->firstOrFail()
+            : Lokasi::findOrFail($id);
         $this->id = $id;
         $this->nama_lokasi = $lokasi->nama_lokasi;
         $this->alamat = $lokasi->alamat;
@@ -26,7 +37,13 @@ new class extends Component {
 
     public function update() {
         $this->validate();
-        $lokasi = Lokasi::findOrFail($this->id);
+        if (!$this->disaster_event_id) {
+            $this->addError('disaster_event_id', 'Peristiwa bencana belum dipilih.');
+            return;
+        }
+        $lokasi = Lokasi::whereKey($this->id)
+            ->where('disaster_event_id', (int) $this->disaster_event_id)
+            ->firstOrFail();
         $lokasi->update([
             'nama_lokasi' => $this->nama_lokasi,
             'alamat' => $this->alamat,
@@ -35,13 +52,13 @@ new class extends Component {
         ]);
         
         $this->dispatch('visual-feedback', message: 'Data lokasi berhasil diperbarui!');
-        return $this->redirect('/lokasi', navigate: true);
+        return $this->redirect('/lokasi?event_id=' . (int) $this->disaster_event_id, navigate: true);
     }
 };
 ?>
 <div class="max-w-4xl mx-auto space-y-6">
     <div class="flex items-center gap-4">
-        <a href="/lokasi" wire:navigate class="p-2 text-slate-500 hover:bg-slate-100 rounded-xl transition-colors">
+        <a href="/lokasi{{ $disaster_event_id ? ('?event_id=' . $disaster_event_id) : '' }}" wire:navigate class="p-2 text-slate-500 hover:bg-slate-100 rounded-xl transition-colors">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </a>
         <div>
@@ -80,7 +97,7 @@ new class extends Component {
                     Simpan Perubahan
                     <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </button>
-                <a href="/lokasi" wire:navigate class="px-8 py-5 border border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition-colors">Batal</a>
+                <a href="/lokasi{{ $disaster_event_id ? ('?event_id=' . $disaster_event_id) : '' }}" wire:navigate class="px-8 py-5 border border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition-colors">Batal</a>
             </div>
         </div>
 

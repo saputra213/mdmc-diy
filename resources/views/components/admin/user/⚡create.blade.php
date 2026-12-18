@@ -10,7 +10,6 @@ new class extends Component
     public $email;
     public $username;
     public $password;
-    public $role = 'masyarakat';
     public $is_active = true;
 
     public function save()
@@ -20,7 +19,6 @@ new class extends Component
             'email' => 'required|email|unique:users,email',
             'username' => 'required|string|unique:users,username|min:4',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,masyarakat',
         ]);
 
         User::create([
@@ -28,21 +26,21 @@ new class extends Component
             'email' => $this->email,
             'username' => $this->username,
             'password' => Hash::make($this->password),
-            'role' => $this->role,
+            'role' => 'admin',
             'is_active' => $this->is_active,
         ]);
 
         // Visual Feedback for Deaf Users
         $this->dispatch('visual-feedback', message: 'User Baru Berhasil Dibuat!');
 
-        return $this->redirect('/admin/user', navigate: true);
+        return $this->redirect(route('user.index'), navigate: true);
     }
 };
 ?>
 
 <div class="max-w-2xl mx-auto space-y-6">
     <div class="flex items-center gap-4">
-        <a href="/admin/user" wire:navigate class="p-2 hover:bg-slate-100 rounded-xl transition-colors">
+        <a href="{{ route('user.index') }}" wire:navigate class="p-2 hover:bg-slate-100 rounded-xl transition-colors">
             <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <div>
@@ -85,11 +83,9 @@ new class extends Component
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
                 <label class="text-sm font-bold text-slate-700 ml-1">Role</label>
-                <select wire:model="role" class="w-full px-4 py-3 rounded-xl border-slate-200 focus:border-red-500 focus:ring-red-500 transition-all">
-                    <option value="admin">Admin (Akses Penuh)</option>
-                    <option value="masyarakat">Masyarakat (Akses Terbatas)</option>
-                </select>
-                @error('role') <span class="text-xs text-red-600 font-medium">{{ $message }}</span> @enderror
+                <div class="flex items-center h-[50px] px-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <span class="text-sm font-extrabold text-slate-700">Admin</span>
+                </div>
             </div>
 
             <div class="space-y-2">

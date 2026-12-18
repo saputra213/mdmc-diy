@@ -9,6 +9,7 @@ class DisasterEvent extends Model
     protected $fillable = [
         'name',
         'location',
+        'affected_people',
         'affected_houses',
         'status',
     ];
@@ -26,6 +27,11 @@ class DisasterEvent extends Model
     public function barangs()
     {
         return $this->hasMany(Barang::class);
+    }
+
+    public function eventStocks()
+    {
+        return $this->hasMany(EventBarangStok::class);
     }
 
     public function barangMasuks()

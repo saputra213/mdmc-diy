@@ -6,6 +6,7 @@ use App\Models\Setting;
 use Livewire\Attributes\Validate;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\File;
 
 new class extends Component {
     use WithFileUploads;
@@ -38,16 +39,16 @@ new class extends Component {
         $this->gallery_excerpt = Setting::get('guest.gallery_excerpt', 'Dokumentasi kegiatan koordinasi dan distribusi.');
 
         $this->selected_event_id = (int) (session('admin_disaster_event_id') ?: DisasterEvent::orderByDesc('updated_at')->value('id'));
-        $this->hydrateDescriptions();
+        $this->loadDescriptions();
     }
 
     public function updatedSelectedEventId($value): void
     {
         $this->selected_event_id = $value ? (int) $value : null;
-        $this->hydrateDescriptions();
+        $this->loadDescriptions();
     }
 
-    private function hydrateDescriptions(): void
+    private function loadDescriptions(): void
     {
         $eventId = $this->selected_event_id ? (int) $this->selected_event_id : null;
         if (!$eventId) {
@@ -77,7 +78,7 @@ new class extends Component {
 
         $eventId = $this->selected_event_id ? (int) $this->selected_event_id : null;
         if (!$eventId) {
-            session()->flash('error', 'Pilih event terlebih dahulu.');
+            session()->flash('error', 'Pilih peristiwa terlebih dahulu.');
             return;
         }
 
@@ -94,7 +95,7 @@ new class extends Component {
         ]);
 
         $this->reset(['photo_url', 'photo_description']);
-        $this->hydrateDescriptions();
+        $this->loadDescriptions();
         $this->dispatch('visual-feedback', message: 'Foto berhasil ditambahkan.');
     }
 
@@ -104,7 +105,7 @@ new class extends Component {
 
         $eventId = $this->selected_event_id ? (int) $this->selected_event_id : null;
         if (!$eventId) {
-            session()->flash('error', 'Pilih event terlebih dahulu.');
+            session()->flash('error', 'Pilih peristiwa terlebih dahulu.');
             return;
         }
 
@@ -114,13 +115,27 @@ new class extends Component {
         }
 
         $dir = public_path('images/gallery/event-' . $eventId);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            session()->flash('error', 'Folder tujuan tidak dapat dibuat. Pastikan folder public/images dapat ditulis.');
+            return;
         }
 
         $ext = strtolower($this->photo_upload->getClientOriginalExtension() ?: 'jpg');
         $filename = 'photo-' . now()->format('YmdHis') . '-' . Str::random(8) . '.' . $ext;
-        $this->photo_upload->move($dir, $filename);
+        $tmpPath = $this->photo_upload->getRealPath() ?: $this->photo_upload->getPathname();
+        $destination = $dir . DIRECTORY_SEPARATOR . $filename;
+
+        if (!$tmpPath || !is_file($tmpPath)) {
+            session()->flash('error', 'File upload sementara tidak ditemukan. Silakan coba unggah ulang.');
+            return;
+        }
+
+        try {
+            File::copy($tmpPath, $destination);
+        } catch (\Throwable $e) {
+            session()->flash('error', 'Gagal menyimpan file ke folder publik. Pastikan izin folder benar.');
+            return;
+        }
 
         DisasterEventPhoto::create([
             'disaster_event_id' => $eventId,
@@ -129,7 +144,7 @@ new class extends Component {
         ]);
 
         $this->reset(['photo_upload', 'upload_description']);
-        $this->hydrateDescriptions();
+        $this->loadDescriptions();
         $this->dispatch('visual-feedback', message: 'Foto berhasil diunggah.');
     }
 
@@ -137,7 +152,7 @@ new class extends Component {
     {
         $eventId = $this->selected_event_id ? (int) $this->selected_event_id : null;
         if (!$eventId) {
-            session()->flash('error', 'Pilih event terlebih dahulu.');
+            session()->flash('error', 'Pilih peristiwa terlebih dahulu.');
             return;
         }
 
@@ -222,7 +237,7 @@ new class extends Component {
     <div class="flex items-start justify-between gap-6">
         <div>
             <h1 class="text-2xl font-bold text-slate-900">Pengaturan Galeri (Guest)</h1>
-            <p class="text-slate-500 text-sm">Galeri dibuat dalam folder per event bencana. Setiap foto bisa diberi deskripsi.</p>
+            <p class="text-slate-500 text-sm">Galeri dibuat dalam folder per peristiwa bencana. Setiap foto bisa diberi deskripsi.</p>
         </div>
         <a href="/galeri" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl font-bold transition-all shadow-lg shadow-slate-200 text-sm">
             Preview Galeri
@@ -259,14 +274,14 @@ new class extends Component {
             <div class="bg-slate-50 border border-slate-100 rounded-3xl p-6 space-y-4">
                 <div class="flex items-center justify-between gap-4">
                     <div>
-                        <p class="font-bold text-slate-900">Folder Event</p>
-                        <p class="text-sm text-slate-500">Pilih event untuk mengelola foto-fotonya.</p>
+                        <p class="font-bold text-slate-900">Folder Peristiwa</p>
+                        <p class="text-sm text-slate-500">Pilih peristiwa untuk mengelola foto-fotonya.</p>
                     </div>
                 </div>
                 <div class="space-y-2">
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Pilih Event</label>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Pilih Peristiwa</label>
                     <select wire:model="selected_event_id" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white focus:ring-4 focus:ring-mdmc-600/10 focus:border-mdmc-600 outline-none transition-all">
-                        <option value="">Pilih event...</option>
+                        <option value="">Pilih peristiwa...</option>
                         @foreach($events as $ev)
                             <option value="{{ $ev->id }}">{{ $ev->status === 'active' ? '● ' : '' }}{{ $ev->name }}</option>
                         @endforeach
@@ -279,11 +294,11 @@ new class extends Component {
     <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 space-y-8">
         <div class="flex items-start justify-between gap-6">
             <div>
-                <h2 class="text-xl font-extrabold text-slate-900">Foto Event</h2>
+                <h2 class="text-xl font-extrabold text-slate-900">Foto Peristiwa</h2>
                 <p class="text-slate-500 text-sm">Tambah foto lewat link atau unggah. Klik foto di publik untuk melihat deskripsi.</p>
             </div>
             <div class="text-right">
-                <p class="text-xs text-slate-500 font-bold uppercase tracking-widest">Event terpilih</p>
+                <p class="text-xs text-slate-500 font-bold uppercase tracking-widest">Peristiwa terpilih</p>
                 <p class="text-sm font-extrabold text-slate-900">{{ $selectedEvent?->name ?: '-' }}</p>
             </div>
         </div>
@@ -339,7 +354,7 @@ new class extends Component {
                         ? $photo->image_path
                         : asset($photo->image_path);
                 @endphp
-                <div class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+                <div wire:key="photo-{{ $photo->id }}" class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
                     <div class="aspect-square bg-slate-100">
                         <img src="{{ $src }}" class="w-full h-full object-cover" alt="">
                     </div>
@@ -352,7 +367,7 @@ new class extends Component {
                 </div>
             @empty
                 <div class="col-span-full bg-slate-50 border border-slate-100 rounded-3xl p-10 text-center text-slate-500 font-semibold">
-                    Belum ada foto untuk event ini.
+                    Belum ada foto untuk peristiwa ini.
                 </div>
             @endforelse
         </div>

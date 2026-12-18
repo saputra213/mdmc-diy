@@ -14,6 +14,9 @@ new class extends Component
     public $location = '';
 
     #[Validate('nullable|integer|min:0|max:100000000')]
+    public $affected_people;
+
+    #[Validate('nullable|integer|min:0|max:100000000')]
     public $affected_houses;
 
     public $set_active = true;
@@ -49,18 +52,19 @@ new class extends Component
         $event = DisasterEvent::create([
             'name' => $this->name,
             'location' => $this->location ?: null,
+            'affected_people' => $this->affected_people === null || $this->affected_people === '' ? null : (int) $this->affected_people,
             'affected_houses' => $this->affected_houses === null || $this->affected_houses === '' ? null : (int) $this->affected_houses,
             'status' => 'archived',
         ]);
 
-        $this->reset(['name', 'location', 'affected_houses']);
+        $this->reset(['name', 'location', 'affected_people', 'affected_houses']);
 
         if ($this->set_active || ($this->emergencyMode() && !DisasterEvent::active()->exists())) {
             $this->activate($event->id);
             return;
         }
 
-        session()->flash('message', 'Event bencana berhasil dibuat.');
+        session()->flash('message', 'Peristiwa bencana berhasil dibuat.');
         $this->dispatch('disaster-event-changed');
     }
 
@@ -104,7 +108,7 @@ new class extends Component
     <div class="flex items-start justify-between gap-6">
         <div>
             <h1 class="text-2xl font-bold text-slate-900">Manajemen Bencana</h1>
-            <p class="text-slate-500 text-sm">Buat event bencana baru dan tentukan event mana yang Active. Admin bisa memilih event yang ingin dilihat via dropdown filter.</p>
+            <p class="text-slate-500 text-sm">Buat peristiwa bencana baru dan tentukan peristiwa mana yang Active. Admin bisa memilih peristiwa yang ingin dilihat via dropdown filter.</p>
         </div>
         <a href="/disaster-events/history" class="bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl font-bold transition-all shadow-sm border border-slate-200 text-sm">
             Buka History ({{ $archivedCount }})
@@ -113,7 +117,7 @@ new class extends Component
 
     @if($emergencyMode && !$activeEvent)
         <div class="bg-amber-50 border border-amber-200 text-amber-800 px-5 py-4 rounded-2xl font-semibold">
-            Emergency Mode sedang aktif, tetapi belum ada event yang berstatus Active. Buat event lalu set sebagai Active.
+            Emergency Mode sedang aktif, tetapi belum ada peristiwa yang berstatus Active. Buat peristiwa lalu set sebagai Active.
         </div>
     @endif
 
@@ -131,12 +135,12 @@ new class extends Component
 
     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-8 border-b border-slate-100">
-            <h2 class="text-lg font-extrabold text-slate-900">Buat Event Baru</h2>
-            <p class="text-sm text-slate-500 mt-1">Nama event contoh: Banjir Jogja 2026.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Buat Peristiwa Baru</h2>
+            <p class="text-sm text-slate-500 mt-1">Nama peristiwa contoh: Banjir Jogja 2026.</p>
         </div>
         <form wire:submit="createEvent" class="p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-4 space-y-2">
-                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Nama Event</label>
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Nama Peristiwa</label>
                 <input wire:model="name" type="text" class="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-mdmc-600/10 focus:border-mdmc-600 outline-none transition-all">
                 @error('name') <div class="text-red-600 text-[10px] font-bold uppercase tracking-widest ml-1">{{ $message }}</div> @enderror
             </div>
@@ -148,12 +152,18 @@ new class extends Component
             </div>
 
             <div class="lg:col-span-2 space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Warga Terdampak</label>
+                <input wire:model="affected_people" type="number" min="0" placeholder="Contoh: 2500" class="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-mdmc-600/10 focus:border-mdmc-600 outline-none transition-all">
+                @error('affected_people') <div class="text-red-600 text-[10px] font-bold uppercase tracking-widest ml-1">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="lg:col-span-2 space-y-2">
                 <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Rumah Terdampak</label>
                 <input wire:model="affected_houses" type="number" min="0" placeholder="Contoh: 1125" class="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-mdmc-600/10 focus:border-mdmc-600 outline-none transition-all">
                 @error('affected_houses') <div class="text-red-600 text-[10px] font-bold uppercase tracking-widest ml-1">{{ $message }}</div> @enderror
             </div>
 
-            <div class="lg:col-span-2 flex flex-col justify-end gap-3">
+            <div class="lg:col-span-12 flex flex-col lg:flex-row lg:items-end lg:justify-end gap-3">
                 <label class="flex items-center gap-3 px-4 py-3 rounded-2xl border border-slate-200 bg-white cursor-pointer select-none">
                     <input type="checkbox" wire:model="set_active" class="w-5 h-5 rounded-lg border-slate-300 text-mdmc-700 focus:ring-mdmc-600">
                     <span class="text-sm font-bold text-slate-700">Set Active</span>
@@ -168,8 +178,8 @@ new class extends Component
     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-8 border-b border-slate-100 flex items-center justify-between gap-6">
             <div>
-                <h2 class="text-lg font-extrabold text-slate-900">Event Aktif</h2>
-                <p class="text-sm text-slate-500 mt-1">Bisa lebih dari satu. Publik bisa memilih event saat mengirim Emergency Call.</p>
+                <h2 class="text-lg font-extrabold text-slate-900">Peristiwa Aktif</h2>
+                <p class="text-sm text-slate-500 mt-1">Bisa lebih dari satu. Publik bisa memilih peristiwa saat mengirim Emergency Call.</p>
             </div>
             @if($activeEvent)
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase tracking-widest">
@@ -214,7 +224,7 @@ new class extends Component
                     @empty
                         <tr>
                             <td colspan="5" class="px-8 py-16 text-center text-slate-500 font-semibold">
-                                Belum ada event aktif.
+                                Belum ada peristiwa aktif.
                             </td>
                         </tr>
                     @endforelse

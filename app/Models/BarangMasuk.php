@@ -10,6 +10,11 @@ class BarangMasuk extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
+    protected $casts = [
+        'tanggal_masuk' => 'date',
+        'tanggal_kadaluarsa' => 'date',
+    ];
+
     protected $fillable = [
         'id',
         'disaster_event_id',
@@ -18,6 +23,7 @@ class BarangMasuk extends Model
         'user_id',
         'jumlah_masuk',
         'tanggal_masuk',
+        'tanggal_kadaluarsa',
     ];
 
     public function disasterEvent()

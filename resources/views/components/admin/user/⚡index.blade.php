@@ -33,7 +33,7 @@ new class extends Component {
             <h1 class="text-2xl font-bold text-slate-900">User Management</h1>
             <p class="text-slate-500 text-sm">Kelola akun pengguna dan hak akses sistem.</p>
         </div>
-        <a href="/admin/user/create" wire:navigate class="bg-mdmc-700 hover:bg-mdmc-800 text-white px-4 py-2 rounded-xl font-bold transition-all shadow-lg shadow-mdmc-100 flex items-center gap-2 text-sm">
+        <a href="{{ route('user.create') }}" wire:navigate class="bg-mdmc-700 hover:bg-mdmc-800 text-white px-4 py-2 rounded-xl font-bold transition-all shadow-lg shadow-mdmc-100 flex items-center gap-2 text-sm">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Tambah User
         </a>
@@ -44,7 +44,6 @@ new class extends Component {
             <thead class="bg-slate-50 text-slate-400 uppercase font-bold text-[10px] tracking-wider border-b border-slate-100">
                 <tr>
                     <th class="px-6 py-4">User</th>
-                    <th class="px-6 py-4 text-center">Role</th>
                     <th class="px-6 py-4 text-center">Status</th>
                     <th class="px-6 py-4 text-right">Aksi</th>
                 </tr>
@@ -62,11 +61,6 @@ new class extends Component {
                         </div>
                     </td>
                     <td class="px-6 py-4 text-center">
-                        <span @class(['px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider', 'bg-blue-50 text-blue-600' => $user->role === 'admin', 'bg-slate-50 text-slate-600' => $user->role !== 'admin'])>
-                            {{ $user->role }}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4 text-center">
                         <span class="inline-flex items-center gap-1.5">
                             @if($user->is_active)
                                 <span class="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-50"></span>
@@ -78,7 +72,7 @@ new class extends Component {
                         </span>
                     </td>
                     <td class="px-6 py-4 text-right flex items-center justify-end gap-3">
-                        <a href="/admin/user/edit/{{ $user->id }}" wire:navigate class="text-blue-600 hover:text-blue-700 font-bold text-xs uppercase">Edit</a>
+                        <a href="{{ route('user.edit', $user->id) }}" wire:navigate class="text-blue-600 hover:text-blue-700 font-bold text-xs uppercase">Edit</a>
                         @if(auth()->id() !== $user->id)
                             <button 
                                 wire:click="delete({{ $user->id }})" 

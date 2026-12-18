@@ -1,6 +1,8 @@
 <?php
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 use Livewire\Attributes\Validate;
 
 new class extends Component {
@@ -13,7 +15,14 @@ new class extends Component {
     public function login() {
         $this->validate();
 
-        if (Auth::attempt(['username' => $this->username, 'password' => $this->password])) {
+        $user = User::where('username', $this->username)->first();
+
+        if ($user && !$user->is_active && Hash::check($this->password, $user->password)) {
+            $this->addError('username', 'Akun nonaktif. Silakan hubungi administrator.');
+            return;
+        }
+
+        if (Auth::attempt(['username' => $this->username, 'password' => $this->password, 'is_active' => 1])) {
             session()->regenerate();
             return $this->redirectIntended('/dashboard', navigate: true);
         }
@@ -27,7 +36,7 @@ new class extends Component {
     <nav class="bg-gradient-to-b from-[#0B1B43]/95 via-[#162E67]/95 to-[#233876]/95 backdrop-blur-md sticky top-0 z-50 border-b border-white/10">
         <div class="max-w-[1280px] mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
             <a href="/" class="flex items-center gap-3">
-                <img src="{{ asset('images/logo.png') }}" onerror="this.onerror=null;this.src='{{ asset('images/logo.webp') }}';" class="w-12 h-12" alt="Logo">
+                <img src="{{ asset('images/logo.webp') }}" class="w-12 h-12" alt="MDMC DIY Logo">
                 <div class="leading-tight">
                     <p class="font-extrabold text-white text-lg tracking-tight">mdmc <span class="text-blue-200">DIY</span></p>
                     <p class="text-[10px] text-blue-100/80 font-bold uppercase tracking-widest">Muhammadiyah Disaster Management Center</p>

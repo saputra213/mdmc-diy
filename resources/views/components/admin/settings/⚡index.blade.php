@@ -69,7 +69,7 @@ new class extends Component {
 
         if ($this->emergency_mode && !DisasterEvent::active()->exists()) {
             $this->emergency_mode = false;
-            session()->flash('error', 'Emergency Mode tidak bisa dinyalakan karena belum ada event bencana yang Active. Buat/aktifkan event terlebih dahulu di menu Manajemen Bencana.');
+            session()->flash('error', 'Emergency Mode tidak bisa dinyalakan karena belum ada peristiwa bencana yang Active. Buat/aktifkan peristiwa terlebih dahulu di menu Manajemen Bencana.');
             return;
         }
 

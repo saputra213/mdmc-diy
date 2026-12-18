@@ -3,6 +3,7 @@ use Livewire\Component;
 use App\Models\Kebutuhan;
 use App\Models\DisasterEvent;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\DB;
 
 new class extends Component {
     use WithPagination;
@@ -41,10 +42,33 @@ new class extends Component {
         $this->dispatch('visual-feedback', message: 'Data Kebutuhan Berhasil Dihapus!');
     }
 
+    public function markPenyaluran($id): void
+    {
+        $kebutuhan = Kebutuhan::findOrFail($id);
+        $event = DisasterEvent::find($kebutuhan->disaster_event_id);
+        if (!$event || $event->status !== 'active') {
+            session()->flash('error', 'Tidak bisa mengubah status penyaluran karena event sudah diarsipkan atau tidak ditemukan.');
+            return;
+        }
+
+        $kebutuhan->update([
+            'status_penyaluran' => true,
+        ]);
+
+        $this->dispatch('visual-feedback', message: 'Status penyaluran diubah menjadi sudah tersalurkan!');
+    }
+
     public function with() {
         $event = $this->currentEvent();
-        $query = Kebutuhan::latest();
+        $query = Kebutuhan::query()->with(['lokasi', 'barang'])->latest();
         if ($event) {
+            DB::statement("
+                UPDATE kebutuhans k
+                LEFT JOIN event_barang_stok ebs ON ebs.barang_id = k.barang_id AND ebs.disaster_event_id = k.disaster_event_id
+                SET k.status = CASE WHEN COALESCE(ebs.sisa_stok, 0) >= k.butuh_barang THEN 1 ELSE 0 END
+                WHERE k.disaster_event_id = ?
+            ", [(int) $event->id]);
+
             $query->where('disaster_event_id', $event->id);
         } else {
             $query->whereRaw('1=0');
@@ -64,7 +88,7 @@ new class extends Component {
             <h1 class="text-2xl font-bold text-slate-900">Logistik Kebutuhan</h1>
             <p class="text-slate-500 text-sm">Daftar kebutuhan logistik di lokasi bencana.</p>
         </div>
-        <a href="/kebutuhan/create" wire:navigate @class([
+        <a href="{{ route('kebutuhan.create') }}" wire:navigate @class([
             'bg-mdmc-700 hover:bg-mdmc-800 text-white px-4 py-2 rounded-xl font-bold transition-all shadow-lg shadow-mdmc-100 flex items-center gap-2 text-sm',
             'opacity-50 pointer-events-none' => $eventLocked,
         ])>
@@ -75,7 +99,7 @@ new class extends Component {
 
     @if(!$event)
         <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl font-semibold">
-            Belum ada event bencana. Buat event terlebih dahulu di menu Manajemen Bencana.
+            Belum ada peristiwa bencana. Buat peristiwa terlebih dahulu di menu Manajemen Bencana.
         </div>
     @elseif($eventLocked)
         <div class="bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl font-semibold">
@@ -83,7 +107,7 @@ new class extends Component {
         </div>
     @else
         <div class="bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl font-semibold shadow-sm">
-            Event: <span class="font-extrabold">{{ $event->name }}</span>
+            Peristiwa: <span class="font-extrabold">{{ $event->name }}</span>
         </div>
     @endif
 
@@ -102,15 +126,16 @@ new class extends Component {
                     <th class="px-6 py-4">Barang Dibutuhkan</th>
                     <th class="px-6 py-4 text-center">Jumlah</th>
                     <th class="px-6 py-4">Status</th>
+                    <th class="px-6 py-4">Penyaluran</th>
                     <th class="px-6 py-4 text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-50">
                 @foreach($kebutuhans as $kebutuhan)
                 <tr class="hover:bg-slate-50/50 transition-colors">
-                    <td class="px-6 py-4 font-bold text-slate-700">{{ $kebutuhan->nama_lokasi }}</td>
+                    <td class="px-6 py-4 font-bold text-slate-700">{{ $kebutuhan->lokasi?->nama_lokasi ?? $kebutuhan->nama_lokasi }}</td>
                     <td class="px-6 py-4 text-center text-slate-500 font-medium">{{ $kebutuhan->jumlah_korban }} Jiwa</td>
-                    <td class="px-6 py-4 text-slate-500 font-medium">{{ $kebutuhan->nama_barang }}</td>
+                    <td class="px-6 py-4 text-slate-500 font-medium">{{ $kebutuhan->barang?->nama_barang ?? $kebutuhan->nama_barang }}</td>
                     <td class="px-6 py-4 text-center">
                         <span class="font-bold text-slate-900">{{ $kebutuhan->butuh_barang }}</span>
                     </td>
@@ -121,8 +146,39 @@ new class extends Component {
                             <span class="bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">Menunggu</span>
                         @endif
                     </td>
+                    <td class="px-6 py-4">
+                        @if($kebutuhan->status_penyaluran)
+                            <span class="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">Sudah</span>
+                        @else
+                            <span class="bg-slate-50 text-slate-600 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">Belum</span>
+                        @endif
+                    </td>
                     <td class="px-6 py-4 text-right flex items-center justify-end gap-3">
-                        <a href="/kebutuhan/edit/{{ $kebutuhan->id }}" wire:navigate class="text-blue-600 hover:text-blue-700 font-bold text-xs uppercase">Edit</a>
+                        <a href="{{ route('kebutuhan.edit', $kebutuhan->id) }}" wire:navigate class="text-blue-600 hover:text-blue-700 font-bold text-xs uppercase">Edit</a>
+                        @if(!$kebutuhan->status_penyaluran)
+                            <button
+                                type="button"
+                                x-data
+                                @click="
+                                    Swal.fire({
+                                        title: 'Tersalurkan?',
+                                        text: 'Status penyaluran akan diubah menjadi sudah tersalurkan.',
+                                        icon: 'warning',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#22c55e',
+                                        cancelButtonColor: '#64748b',
+                                        confirmButtonText: 'Ya, Tersalurkan!',
+                                        cancelButtonText: 'Batal',
+                                        zIndex: 99999
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            $wire.markPenyaluran({{ $kebutuhan->id }});
+                                        }
+                                    })
+                                "
+                                class="text-emerald-600 hover:text-emerald-700 font-bold text-xs uppercase"
+                            >Tersalurkan</button>
+                        @endif
                         <button 
                             wire:click="delete({{ $kebutuhan->id }})" 
                             wire:confirm="Yakin ingin menghapus data ini?"

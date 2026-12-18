@@ -3,6 +3,7 @@
     use App\Models\BarangKeluar;
     use App\Models\Barang;
     use App\Models\DisasterEvent;
+    use Illuminate\Support\Facades\DB;
 
     $jenis = request('jenis');
     $mulai = request('mulai');
@@ -25,9 +26,21 @@
             ->get();
         $title = "Laporan Logistik Keluar";
     } else {
-        $data = Barang::with(['jenis', 'satuan'])
-            ->when($eventId, fn ($q) => $q->where('disaster_event_id', (int) $eventId))
-            ->get();
+        $data = Barang::with(['jenis', 'satuan'])->orderBy('nama_barang')->get();
+        if ($eventId) {
+            $stocks = DB::table('event_barang_stok')
+                ->where('disaster_event_id', (int) $eventId)
+                ->pluck('sisa_stok', 'barang_id');
+            $data = $data->map(function ($b) use ($stocks) {
+                $b->stok = (int) ($stocks[$b->id] ?? 0);
+                return $b;
+            });
+        } else {
+            $data = $data->map(function ($b) {
+                $b->stok = 0;
+                return $b;
+            });
+        }
         $title = "Laporan Stok Logistik";
     }
 @endphp
@@ -51,9 +64,7 @@
         <!-- Header Laporan -->
         <div class="flex items-center justify-between border-b-4 border-slate-900 pb-6 mb-8">
             <div class="flex items-center gap-4">
-                <div class="w-16 h-16 bg-slate-900 rounded-2xl flex items-center justify-center">
-                    <span class="text-white font-black text-2xl">M</span>
-                </div>
+                <img src="{{ asset('images/logo.webp') }}" alt="Logo MDMC" class="w-16 h-16 rounded-2xl object-cover">
                 <div>
                     <h1 class="text-2xl font-black text-slate-900 tracking-tight uppercase">MDMC DIY</h1>
                     <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Muhammadiyah Disaster Management Center</p>
@@ -63,7 +74,7 @@
                 <h2 class="text-xl font-bold text-slate-900">{{ $title }}</h2>
                 <p class="text-sm text-slate-500">Periode: {{ $mulai }} s/d {{ $selesai }}</p>
                 @if($event)
-                    <p class="text-sm text-slate-500">Event: {{ $event->name }}</p>
+                    <p class="text-sm text-slate-500">Peristiwa: {{ $event->name }}</p>
                 @endif
             </div>
         </div>

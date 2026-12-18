@@ -6,7 +6,7 @@ use Livewire\Attributes\Validate;
 
 new class extends Component {
     #[Validate('required|url|max:2048')]
-    public $baznas_url;
+    public $lazizmu_url;
 
     #[Validate('required|string|min:8|max:24')]
     public $mdmc_wa_number;
@@ -16,16 +16,26 @@ new class extends Component {
 
     public function mount()
     {
-        $this->baznas_url = Setting::get('guest.donation_baznas_url', 'https://baznas.go.id/');
+        $baznasOld = Setting::get('guest.donation_baznas_url', '');
+        $lazizmuExisting = Setting::get('guest.donation_lazizmu_url', '');
+
+        if ($lazizmuExisting === '') {
+            $defaultLazizmu = $baznasOld ?: 'https://lazismudiy.or.id/';
+            Setting::set('guest.donation_lazizmu_url', $defaultLazizmu, 'url');
+            $this->lazizmu_url = $defaultLazizmu;
+        } else {
+            $this->lazizmu_url = $lazizmuExisting;
+        }
+
         $this->mdmc_wa_number = Setting::get('guest.donation_wa_number', '6280000000000');
-        $this->wa_template = Setting::get('guest.donation_wa_template', 'Halo MDMC DIY, saya ingin donasi barang untuk event {event}. Saya tertarik membantu kebutuhan berikut:\n{items}\n\nMohon info lokasi drop-off dan prosedur selanjutnya.');
+        $this->wa_template = Setting::get('guest.donation_wa_template', 'Halo MDMC DIY, saya ingin donasi barang untuk peristiwa {event}. Saya tertarik membantu kebutuhan berikut:\n{items}\n\nMohon info lokasi drop-off dan prosedur selanjutnya.');
     }
 
     public function save()
     {
         $this->validate();
 
-        Setting::set('guest.donation_baznas_url', trim((string) $this->baznas_url), 'url');
+        Setting::set('guest.donation_lazizmu_url', trim((string) $this->lazizmu_url), 'url');
         Setting::set('guest.donation_wa_number', preg_replace('/\s+/', '', (string) $this->mdmc_wa_number), 'string');
         Setting::set('guest.donation_wa_template', (string) $this->wa_template, 'text');
 
@@ -49,10 +59,10 @@ new class extends Component {
     <form wire:submit="save" class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 grid grid-cols-1 lg:grid-cols-2 gap-10">
         <div class="space-y-6">
             <div class="space-y-2">
-                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">URL Donasi Tunai (BAZNAS)</label>
-                <input wire:model="baznas_url" type="text" class="w-full px-5 py-4 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-mdmc-600/10 focus:border-mdmc-600 outline-none transition-all">
-                @error('baznas_url') <span class="text-red-500 text-[10px] font-bold uppercase tracking-wider ml-1">{{ $message }}</span> @enderror
-                <p class="text-[11px] text-slate-400">Contoh: https://baznas.go.id/ atau tautan kampanye BAZNAS daerah.</p>
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">URL Donasi Tunai (LAZISMU)</label>
+                <input wire:model="lazizmu_url" type="text" class="w-full px-5 py-4 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-mdmc-600/10 focus:border-mdmc-600 outline-none transition-all">
+                @error('lazizmu_url') <span class="text-red-500 text-[10px] font-bold uppercase tracking-wider ml-1">{{ $message }}</span> @enderror
+                <p class="text-[11px] text-slate-400">Contoh: https://lazismudiy.or.id/ atau tautan kampanye LAZISMU DIY.</p>
             </div>
 
             <div class="space-y-2">

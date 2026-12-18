@@ -1,6 +1,8 @@
 <?php
 use Livewire\Component;
 use App\Models\BarangKeluar;
+use App\Models\Barang;
+use App\Models\Kebutuhan;
 use App\Models\DisasterEvent;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +46,21 @@ new class extends Component {
         ];
     }
 
+    private function syncKebutuhanStatusForBarang(int $eventId, string $barangId): void
+    {
+        $stok = (int) DB::table('event_barang_stok')
+            ->where('disaster_event_id', $eventId)
+            ->where('barang_id', $barangId)
+            ->value('sisa_stok');
+
+        Kebutuhan::query()
+            ->where('disaster_event_id', $eventId)
+            ->where('barang_id', $barangId)
+            ->update([
+                'status' => DB::raw('CASE WHEN ' . $stok . " >= butuh_barang THEN 1 ELSE 0 END"),
+            ]);
+    }
+
     public function delete(string $id): void
     {
         $keluar = BarangKeluar::with('barang')->find($id);
@@ -58,13 +75,15 @@ new class extends Component {
         }
 
         DB::transaction(function () use ($keluar) {
-            if ($keluar->barang) {
-                $keluar->barang->increment('stok', (int) $keluar->jumlah_keluar);
-            }
+            $eventId = (int) $keluar->disaster_event_id;
+            $barangId = (string) $keluar->barang_id;
             $keluar->delete();
+
+            Barang::recalculateStockForEvent($eventId, $barangId);
+            $this->syncKebutuhanStatusForBarang($eventId, $barangId);
         });
 
-        session()->flash('message', 'Logistik keluar berhasil dihapus dan stok dikembalikan.');
+        session()->flash('message', 'Logistik keluar berhasil dihapus dan stok per event diperbarui otomatis.');
     }
 };
 ?>
@@ -74,7 +93,7 @@ new class extends Component {
             <h1 class="text-2xl font-bold text-slate-900">Logistik Keluar</h1>
             <p class="text-slate-500 text-sm">Riwayat pengeluaran logistik ke lokasi bencana.</p>
         </div>
-        <a href="/barang-keluar/create" wire:navigate @class([
+        <a href="{{ route('barang-keluar.create') }}" wire:navigate @class([
             'bg-mdmc-700 hover:bg-mdmc-800 text-white px-4 py-2 rounded-xl font-bold transition-all shadow-lg shadow-mdmc-100 flex items-center gap-2 text-sm',
             'opacity-50 pointer-events-none' => $eventLocked,
         ])>
@@ -85,7 +104,7 @@ new class extends Component {
 
     @if(!$event)
         <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl font-semibold">
-            Belum ada event bencana. Buat event terlebih dahulu di menu Manajemen Bencana.
+            Belum ada peristiwa bencana. Buat peristiwa terlebih dahulu di menu Manajemen Bencana.
         </div>
     @elseif($eventLocked)
         <div class="bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl font-semibold">
@@ -93,7 +112,7 @@ new class extends Component {
         </div>
     @else
         <div class="bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl font-semibold shadow-sm">
-            Event: <span class="font-extrabold">{{ $event->name }}</span>
+            Peristiwa: <span class="font-extrabold">{{ $event->name }}</span>
         </div>
     @endif
 
@@ -127,7 +146,7 @@ new class extends Component {
                     <td class="px-6 py-4 font-bold text-slate-700">{{ $keluar->barang->nama_barang }}</td>
                     <td class="px-6 py-4 text-slate-500 font-medium">{{ $keluar->lokasi->nama_lokasi }}</td>
                     <td class="px-6 py-4 text-center">
-                        <span class="bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold">-{{ $keluar->jumlah_keluar }}</span>
+                        <span class="bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold">-{{ $keluar->jumlah_keluar }} {{ $keluar->barang->satuan->nama_satuan }}</span>
                     </td>
                     <td class="px-6 py-4 text-right">
                         <button wire:click="delete('{{ $keluar->id }}')" wire:confirm="Yakin ingin menghapus data ini? Stok akan dikembalikan." @class([

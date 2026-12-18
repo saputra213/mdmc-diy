@@ -2,7 +2,6 @@
 
 use Livewire\Component;
 use App\Models\Barang;
-use App\Models\DisasterEvent;
 use App\Models\Jenis;
 use App\Models\Satuan;
 use Livewire\Attributes\Validate;
@@ -22,33 +21,41 @@ new class extends Component
     #[Validate('required')]
     public $satuan_id;
 
-    public $event;
+    public $tanggal_kadaluarsa;
+
+    public $kategori_jenis = null;
 
     public function mount($id)
     {
         $barang = Barang::findOrFail($id);
-        $this->event = DisasterEvent::find($barang->disaster_event_id);
-
-        $selected = session('admin_disaster_event_id');
-        if ($selected && (int) $selected !== (int) $barang->disaster_event_id) {
-            session()->flash('error', 'Data ini milik event berbeda. Silakan pilih event yang sesuai di filter.');
-            $this->redirect('/barang', navigate: true);
-            return;
-        }
 
         $this->id = $id;
         $this->id_barang = $barang->id;
         $this->nama_barang = $barang->nama_barang;
         $this->jenis_id = $barang->jenis_id;
         $this->satuan_id = $barang->satuan_id;
+        $this->tanggal_kadaluarsa = $barang->tanggal_kadaluarsa;
+
+        if ($barang->jenis) {
+            $this->kategori_jenis = $barang->jenis->kategori;
+        }
     }
 
     public function with()
     {
+        $jenisQuery = Jenis::query();
+        if ($this->kategori_jenis) {
+            $jenisQuery->where('kategori', $this->kategori_jenis);
+        }
+
         return [
-            'event' => $this->event,
-            'jenisList' => Jenis::all(),
+            'jenisList' => $jenisQuery->get(),
             'satuanList' => Satuan::all(),
+            'kategoriOptions' => [
+                ['value' => '', 'label' => 'Pilih Kategori'],
+                ['value' => 'medis', 'label' => 'Medis'],
+                ['value' => 'non-medis', 'label' => 'Non-Medis'],
+            ],
         ];
     }
 
@@ -57,19 +64,15 @@ new class extends Component
         $this->validate();
 
         $barang = Barang::findOrFail($this->id);
-        $event = DisasterEvent::find($barang->disaster_event_id);
-        if (!$event || $event->status !== 'active') {
-            session()->flash('error', 'Tidak bisa mengubah data karena event sudah diarsipkan atau tidak ditemukan.');
-            return;
-        }
 
         $barang->update([
             'nama_barang' => $this->nama_barang,
             'jenis_id' => $this->jenis_id,
             'satuan_id' => $this->satuan_id,
+            'tanggal_kadaluarsa' => $this->tanggal_kadaluarsa,
         ]);
 
-        session()->flash('message', 'Logistik berhasil diperbarui.');
+        session()->flash('message', 'Data master logistik berhasil diperbarui.');
         return $this->redirect('/barang', navigate: true);
     }
 };
@@ -94,11 +97,15 @@ new class extends Component
             </div>
         @endif
 
-        @if($event)
-            <div class="bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl font-semibold shadow-sm">
-                Event: <span class="font-extrabold">{{ $event->name }}</span>
+        <div class="bg-blue-50 border border-blue-200 text-blue-800 px-5 py-4 rounded-xl shadow-sm">
+            <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="space-y-1">
+                    <p class="font-bold text-sm">Master Logistik = Global untuk SEMUA Peristiwa</p>
+                    <p class="text-xs text-blue-700/90 leading-relaxed">Perubahan nama/jenis/satuan akan berlaku di seluruh peristiwa bencana. Stok, status, dan riwayat keluar-masuk barang tetap TERISOLASI per peristiwa dan tidak terpengaruh.</p>
+                </div>
             </div>
-        @endif
+        </div>
 
         <form wire:submit="update" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 space-y-6">
             <div class="space-y-2">
@@ -113,6 +120,15 @@ new class extends Component
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label for="kategori_jenis" class="text-sm font-semibold text-slate-700">Kategori Logistik</label>
+                    <select wire:model.live="kategori_jenis" id="kategori_jenis" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-mdmc-600 focus:border-mdmc-600 transition-all outline-none bg-white">
+                        @foreach($kategoriOptions as $opt)
+                            <option value="{{ $opt['value'] }}">{{ $opt['label'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <div class="space-y-2">
                     <label for="jenis_id" class="text-sm font-semibold text-slate-700">Jenis Logistik</label>
                     <select wire:model="jenis_id" id="jenis_id" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-mdmc-600 focus:border-mdmc-600 transition-all outline-none bg-white">
@@ -134,6 +150,11 @@ new class extends Component
                     </select>
                     @error('satuan_id') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="tanggal_kadaluarsa" class="text-sm font-semibold text-slate-700">Tanggal Kadaluarsa (Opsional)</label>
+                <input wire:model="tanggal_kadaluarsa" type="date" id="tanggal_kadaluarsa" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none">
             </div>
 
             <div class="pt-4 flex gap-3">

@@ -22,7 +22,7 @@ new class extends Component
             ])
             ->withSum('barangMasuks as total_masuk', 'jumlah_masuk')
             ->withSum('barangKeluars as total_keluar', 'jumlah_keluar')
-            ->withSum('barangs as total_stok', 'stok')
+            ->withSum('eventStocks as total_stok', 'sisa_stok')
             ->orderByDesc('updated_at')
             ->paginate(10);
 
@@ -48,7 +48,7 @@ new class extends Component
     <div class="flex items-start justify-between gap-6">
         <div>
             <h1 class="text-2xl font-bold text-slate-900">History Bencana</h1>
-            <p class="text-slate-500 text-sm">Daftar event yang telah diarsip. Data bersifat read-only untuk publik.</p>
+            <p class="text-slate-500 text-sm">Daftar peristiwa yang telah diarsip. Data bersifat read-only untuk publik.</p>
         </div>
         <a href="/disaster-events" class="bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl font-bold transition-all shadow-sm border border-slate-200 text-sm">
             Kembali ke Manajemen
@@ -63,13 +63,13 @@ new class extends Component
 
     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-8 border-b border-slate-100">
-            <h2 class="text-lg font-extrabold text-slate-900">Event Diarsipkan</h2>
+            <h2 class="text-lg font-extrabold text-slate-900">Peristiwa Diarsipkan</h2>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-slate-50 text-slate-500 uppercase text-xs font-extrabold">
                     <tr>
-                        <th class="px-8 py-4">Event</th>
+                        <th class="px-8 py-4">Peristiwa</th>
                         <th class="px-8 py-4">Ringkasan</th>
                         <th class="px-8 py-4 text-right">Aksi</th>
                     </tr>
@@ -100,7 +100,7 @@ new class extends Component
                     @empty
                         <tr>
                             <td colspan="3" class="px-8 py-16 text-center text-slate-500 font-semibold">
-                                Belum ada event yang diarsipkan.
+                                Belum ada peristiwa yang diarsipkan.
                             </td>
                         </tr>
                     @endforelse
